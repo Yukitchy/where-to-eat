@@ -1,4 +1,31 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script id="imgfb">/* imgfb: broken-photo fallback (draft 2026-12-12). Swaps failed shop photos for a name placeholder; JS-off and loaded images are untouched. */
+(function(){var d=document,Q=[],SVG='data:image/svg+xml;charset=utf-8,',MAX=30;
+try{var st=d.createElement('style');st.id='imgfbcss';st.textContent='.tile.nop img{opacity:0}.car.fb-none{aspect-ratio:auto;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:44px 16px;color:#fff;text-align:center}.car.fb-none>.trk,.car.fb-none>.cb,.car.fb-none>.cn{display:none}.car.fb-none:before{content:attr(data-fbname);font:900 22px/1.2 Archivo,sans-serif;letter-spacing:.02em}.car.fb-none:after{content:"Photo coming soon";font:700 12px/1 Archivo,sans-serif;letter-spacing:.12em;text-transform:uppercase;opacity:.7}.card.r .car.fb-none{background:#1B8A3F}';d.head.appendChild(st)}catch(_){}
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
+function wrap(t,n){var w=String(t).replace(/\s+/g,' ').trim().split(' '),L=[],c='';w.forEach(function(x){while(x.length>n){if(c){L.push(c);c=''}L.push(x.slice(0,n));x=x.slice(n)}if(!x)return;if(c&&(c+' '+x).length>n){L.push(c);c=x}else c=c?c+' '+x:x});if(c)L.push(c);return L.slice(0,4)}
+function pic(name,sub,bg,im){var bw=im&&im.clientWidth,bh=im&&im.clientHeight,W=600,H=bw&&bh?Math.max(200,Math.min(2400,Math.round(W*bh/bw))):400,L=name?wrap(name,11):[],m=1;
+ L.forEach(function(l){m=Math.max(m,l.length)});var fs=Math.max(30,Math.min(72,Math.floor(W*0.9/(m*0.62)))),ss=Math.round(fs*0.42),lh=Math.round(fs*1.15),y=H/2-(L.length-1)*lh/2-(sub?ss:0)+fs*0.35,t='';
+ L.forEach(function(l,i){t+='<text x="'+W/2+'" y="'+Math.round(y+i*lh)+'" font-size="'+fs+'" font-weight="800">'+esc(l)+'</text>'});
+ if(sub)t+='<text x="'+W/2+'" y="'+Math.round(y+(L.length?(L.length-1)*lh+ss*2.4:0))+'" font-size="'+ss+'" font-weight="700" letter-spacing="3" opacity=".7">'+esc(sub)+'</text>';
+ if(im){im.style.objectFit='contain';im.style.background=bg}
+ return SVG+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'"><rect width="'+W+'" height="'+H+'" fill="'+bg+'"/><g fill="#fff" text-anchor="middle" font-family="Archivo,Helvetica,Arial,sans-serif">'+t+'</g></svg>')}
+function txt(el,s){var e=el&&el.querySelector(s);return e?e.textContent.trim():''}
+function cardOf(a){var h=a&&a.getAttribute('href');return h&&h.charAt(0)==='#'?d.getElementById(h.slice(1)):null}
+function fix(im){var c=im.closest('article.card'),bg=c&&c.classList.contains('r')?'#1B8A3F':'#2b2b2b',p;
+ if(im.closest('#map')){im.style.display='none';return}
+ if((p=im.closest('a.tile'))){p.classList.add('nop');im.src=pic('','','#222',im);return}
+ if(im.closest('.hero')){var k=cardOf(im.closest('a'));im.src=pic(txt(k,'h3'),'',k&&k.classList.contains('r')?'#1B8A3F':'#2b2b2b',im);return}
+ if(im.closest('.mn')){im.src=pic('','MENU PHOTO UNAVAILABLE','#2b2b2b',im);return}
+ if(im.closest('a.pv')){im.src=pic('','','#222',im);return}
+ if(c&&(p=im.closest('.car .trk, .photo-wrap'))){im.src=pic(txt(c,'h3'),(im.getAttribute('data-l')||'Photo').toUpperCase()+' · NO PHOTO',bg,im);
+  var car=im.closest('.car');if(car){var all=car.querySelectorAll('.trk img'),n=0;for(var i=0;i<all.length;i++){if(all[i].hasAttribute('data-fb'))n++;else if(all[i].getAttribute('loading')==='lazy')all[i].setAttribute('loading','eager')}
+   if(all.length&&n===all.length){car.setAttribute('data-fbname',txt(c,'h3'));car.classList.add('fb-none')}}return}
+ im.removeAttribute('data-fb')}
+function run(im){if(d.readyState==='loading'){if(Q.indexOf(im)<0){Q.push(im);im.style.visibility='hidden'}return}im.style.visibility='';try{fix(im)}catch(_){}}
+d.addEventListener('error',function(e){var im=e.target;if(!im||im.tagName!=='IMG')return;var s=im.currentSrc||im.src||'';if(s.indexOf('data:')===0)return;
+ var k=+(im.getAttribute('data-fb')||0);if(k>=MAX){im.style.visibility='hidden';return}im.setAttribute('data-fb',k+1);run(im)},true);
+d.addEventListener('DOMContentLoaded',function(){var q=Q;Q=[];q.forEach(run)})})();</script>
 <title>Where to eat in Kiyosumi-Shirakawa | EAT MAP</title><meta name="description" content="Eleven real places to eat and have coffee around Kiyosumi-shirakawa, with checked hours, a sketch map, and the Japanese name to show at the door."><meta name="robots" content="noindex, nofollow">
 <meta property="og:title" content="Where to eat in Kiyosumi-Shirakawa"><meta property="og:description" content="Eleven real places to eat and have coffee around Kiyosumi-shirakawa, with checked hours, a sketch map, and the Japanese name to show at the door."><meta property="og:image" content="https://yukitchy.github.io/where-to-eat/kiyosumi-shirakawa/og.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../brand/favicon.png"><link rel="apple-touch-icon" href="../brand/apple-touch-icon.png"><meta property="og:site_name" content="EAT MAP">
