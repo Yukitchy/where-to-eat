@@ -791,4 +791,105 @@ var x=mkIx(),pv=el('a','pv');pv.innerHTML='<img alt="" referrerpolicy="no-referr
 function show(n){var t=T[n];pv.href='#p'+n;pv.querySelector('img').src=t.img;pv.querySelector('b').textContent=t.no;pv.querySelector('span').textContent=t.nm;pv.querySelector('i').textContent=t.tt;$$('.ix li.cur',sb).forEach(function(l){l.classList.remove('cur')});var li=$('.ix li[data-n="'+n+'"]',sb);if(li)li.classList.add('cur')}
 $$('.ix li',sb).forEach(function(li){li.addEventListener('mouseenter',function(){show(li.dataset.n)})});onPin(function(n){show(n);hl(n)});show('1');
 document.body.prepend(sb);fit();setTimeout(fit,300);
-})();</script></body></html>
+})();</script>
+<style id="dietcss">
+.diet{margin-top:14px}
+.diet .dtgl{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;padding:8px 12px;border:3px solid var(--ink);background:#fff;color:var(--ink);font:800 14px/1.2 Archivo,sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;text-align:left}
+.diet .dtgl b{font-size:18px}
+.diet .dpanel{border:3px solid var(--ink);border-top:0;background:#fff;padding:10px 12px 12px}
+.diet .dchips{display:flex;flex-wrap:wrap;gap:6px}
+.diet .dchips button{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:6px 12px;border:3px solid var(--ink);background:transparent;color:var(--ink);font:800 13px/1 Archivo,sans-serif;cursor:pointer}
+.diet .dchips button[aria-pressed=true]{background:var(--ink);color:#fff}
+.diet .dsum{margin:10px 0 0;font:600 13px/1.45 Archivo,sans-serif}
+.diet .dnote{margin:8px 0 0;font:600 11px/1.45 Archivo,sans-serif;color:var(--mu)}
+.diet .drow{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.diet .drow button{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:6px 12px;border:3px solid var(--ink);background:#FFD23F;color:var(--ink);font:800 13px/1 Archivo,sans-serif;cursor:pointer}
+.diet .drow button.dclear{background:#fff}
+.dtb{display:inline-flex;align-items:center;justify-content:center;min-height:22px;padding:2px 8px;margin:6px 0 2px;font:800 11px/1.2 Archivo,sans-serif;letter-spacing:.05em;text-transform:uppercase;border:2px solid var(--ink);background:#fff;color:var(--ink)}
+.dtb.c{background:var(--ink);color:#fff}
+.dtb.q{background:#FFD23F}
+.dtb.o{background:#1B8A3F;color:#fff;border-color:#1B8A3F}
+article.card.diet-c .car,article.card.diet-c .hd{opacity:.35;filter:grayscale(1)}
+a.rw.diet-c,a.sc.diet-c,.tile.diet-c,.ix li.diet-c{opacity:.38;filter:grayscale(1)}
+.pin.diet-c{opacity:.25}
+.dask{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(18,18,18,.72);padding:20px}
+.dask .box{background:#fff;border:4px solid var(--ink);max-width:520px;width:100%;padding:22px;text-align:center}
+.dask .jp{margin:0;font:900 30px/1.35 "Noto Sans JP",sans-serif}
+.dask .en{margin:12px 0 0;font:600 14px/1.45 Archivo,sans-serif;color:var(--mu)}
+.dask button{margin-top:18px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border:3px solid var(--ink);background:var(--ink);color:#fff;font:800 14px/1 Archivo,sans-serif;cursor:pointer}
+</style>
+<script id="dietjs">(function(){
+/* 玉153 案2「食べられない物で外す」判定は各カードに書いてあるジャンル・紹介文だけが根拠。
+   c=カードに明記あり（豚カツ・豚骨・焼肉・寿司・バー等） o=明記で外せる（ハラル、十割そば）
+   ?=カードに書いていない＝判定できない。安全とは言わない。2026-12-15作成 */
+var CATS=[
+ {k:'pork',label:'Pork',jp:'豚肉は入っていますか？',en:'Does this contain pork?'},
+ {k:'meat',label:'Meat',jp:'肉は入っていますか？',en:'Does this contain meat?'},
+ {k:'fish',label:'Fish & seafood',jp:'魚介類は入っていますか？',en:'Does this contain fish or seafood?'},
+ {k:'alcohol',label:'Alcohol',jp:'アルコールは入っていますか？',en:'Does this contain alcohol?'},
+ {k:'wheat',label:'Wheat',jp:'小麦は入っていますか？',en:'Does this contain wheat?'}];
+/* 順序 pork,meat,fish,alcohol,wheat / 店番号1-40 */
+var D=['cc???','????c','?????','?c?c?','?c???','??c??','cc??c','?????','?????','cc??c',
+'????c','????c','?????','cc???','????c','????c','?????','?????','?c?c?','?????',
+'cc??c','????c','?????','????c','?????','?c??c','?c?c?','oc?o?','?????','?c???',
+'????c','???c?','????c','???c?','?????','?c??c','??c?c','?????','?????','????o'];
+var WHY={1:'pork cutlet, on the card',7:'pork broth, on the card',10:'tonkotsu pork-bone ramen',14:'pork cutlet topping on the menu',21:'tonkatsu is breaded pork',28:'listed as halal kebab',40:'juwari, 100% buckwheat soba'};
+var sel={};
+var mood=document.querySelector('.col.mood');if(!mood)return;
+var wrap=document.createElement('div');wrap.className='diet';
+wrap.innerHTML='<button type="button" class="dtgl" aria-expanded="false"><span>I can’t eat…</span><b>+</b></button>'
+ +'<div class="dpanel" hidden><div class="dchips" role="group" aria-label="Foods you cannot eat"></div>'
+ +'<p class="dsum" hidden></p><div class="drow" hidden><button type="button" class="daskbtn">Show staff: ask in Japanese</button><button type="button" class="dclear">Clear</button></div>'
+ +'<p class="dnote">Judged only from what is written on each card on this page (genre and our notes, Dec 2026). '
+ +'Dimmed = the card itself says it serves it. “Ask staff” = this page does not say, which is not a promise it is safe. '
+ +'For allergies and religious rules, always ask at the shop. Only no.28 is listed halal, and only no.40 (juwari soba) is wheat-free on its card.</p></div>';
+var chips=wrap.querySelector('.dchips');
+CATS.forEach(function(c){var b=document.createElement('button');b.type='button';b.textContent='No '+c.label.toLowerCase();b.setAttribute('aria-pressed','false');b.dataset.k=c.k;
+ b.addEventListener('click',function(){sel[c.k]=!sel[c.k];b.setAttribute('aria-pressed',!!sel[c.k]);apply()});chips.appendChild(b)});
+var panel=wrap.querySelector('.dpanel'),tgl=wrap.querySelector('.dtgl');
+tgl.addEventListener('click',function(){var open=panel.hidden;panel.hidden=!open;tgl.setAttribute('aria-expanded',open);tgl.querySelector('b').textContent=open?'−':'+'});
+wrap.querySelector('.dclear').addEventListener('click',function(){sel={};chips.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed','false')});apply()});
+wrap.querySelector('.daskbtn').addEventListener('click',function(){
+ var ks=CATS.filter(function(c){return sel[c.k]});if(!ks.length)return;
+ var ov=document.createElement('div');ov.className='dask';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Ask staff in Japanese');
+ ov.innerHTML='<div class="box">'+ks.map(function(c){return '<p class="jp"></p><p class="en"></p>'}).join('')+'<button type="button">Close</button></div>';
+ ks.forEach(function(c,i){ov.querySelectorAll('.jp')[i].textContent=c.jp;ov.querySelectorAll('.en')[i].textContent=c.en});
+ ov.addEventListener('click',function(e){if(e.target===ov||e.target.tagName==='BUTTON')ov.remove()});
+ document.body.appendChild(ov)});
+var mn=document.getElementById('mn');if(mn)mood.insertBefore(wrap,mn);else mood.appendChild(wrap);
+function verdict(n){var ks=CATS.filter(function(c){return sel[c.k]});if(!ks.length)return null;
+ var row=D[n-1],bad=[],ask=false,ok=true;
+ ks.forEach(function(c,i){var v=row[CATS.indexOf(c)];if(v==='c')bad.push(c.label.toLowerCase());else if(v==='?'){ask=true;ok=false}});
+ if(bad.length)return {s:'c',t:'Contains '+bad.join(' · ')};
+ if(ask)return {s:'q',t:'Ask staff'};
+ return {s:'o',t:WHY[n]||'OK on its card'}}
+function badge(el,v,n){var old=el.querySelector(':scope > .dtb, :scope .tx2 > .dtb');if(old)old.remove();
+ if(!v)return;var b=document.createElement('span');b.className='dtb '+v.s;b.textContent=v.s==='c'?v.t:v.s==='q'?'? Ask staff':'✓ '+v.t;
+ if(WHY[n])b.title=WHY[n];
+ var host=el.querySelector('.tx2')||el.querySelector(':scope > span:nth-child(2)')||el;
+ if(el.tagName==='ARTICLE'){var hd=el.querySelector('.hd');hd.parentNode.insertBefore(b,hd.nextSibling)}
+ else host.appendChild(b)}
+function apply(){var ks=CATS.filter(function(c){return sel[c.k]}),counts={c:0,q:0,o:0};
+ for(var n=1;n<=40;n++){var v=verdict(n);if(v)counts[v.s]++;
+  var els=[document.getElementById('p'+n),
+   document.querySelector('#nsh a.rw[data-n="'+n+'"]'),
+   document.querySelector('#shelf a.sc[data-n="'+n+'"]'),
+   document.querySelector('.tile[href="#p'+n+'"]'),
+   document.querySelector('.pin[data-n="'+n+'"]'),
+   document.querySelector('.ix li[data-n="'+n+'"]')];
+  els.forEach(function(el){if(!el)return;el.classList.toggle('diet-c',!!v&&v.s==='c');
+   if(el.tagName==='ARTICLE'||el.classList.contains('rw')||el.classList.contains('sc'))badge(el,v,n)})}
+ var sum=wrap.querySelector('.dsum'),row=wrap.querySelector('.drow');
+ if(!ks.length){sum.hidden=true;row.hidden=true;return}
+ sum.hidden=false;row.hidden=false;
+ sum.textContent='No '+ks.map(function(c){return c.label.toLowerCase()}).join(', no ')+': '
+  +counts.c+' places clearly serve it (dimmed), '+counts.q+' we can’t tell from this page (ask staff)'
+  +(counts.o?', '+counts.o+' OK on its card':'')+'.'}
+/* シートは毎分再描画されるので、行が入れ替わったら印を付け直す */
+var ls=document.querySelector('#nsh .ls');
+if(ls&&window.MutationObserver){var busy=false;new MutationObserver(function(){if(busy)return;
+ if(!Object.keys(sel).some(function(k){return sel[k]}))return;
+ if(ls.querySelector('a.rw .dtb'))return;busy=true;apply();busy=false}).observe(ls,{childList:true})}
+apply();
+})();</script>
+</body></html>
